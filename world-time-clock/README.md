@@ -1,8 +1,20 @@
 # World Time Clock 3.7.0
 
-![World Time Clock in 12-hour mode](GIFs/world-time-clock-ampm-8s.gif)
-
 [English source](WorldTimeClock-EN.be) · [Deutscher Quelltext](Weltzeituhr-DE.be) · [Deutsche Anleitung](Anleitung-DE.md) · [Release notes](Release-notes-EN.md)
+
+## Animated previews
+
+| 12-hour mode | Instant transition |
+| --- | --- |
+| ![AM/PM and location abbreviations](GIFs/world-time-clock-ampm-8s.gif) | ![Instant transition](GIFs/world-time-clock-normal-8s.gif) |
+| **Fade transition** | **Retro flip transition** |
+| ![Fade transition](GIFs/world-time-clock-fade-8s.gif) | ![Retro flip transition](GIFs/world-time-clock-flip-8s.gif) |
+| **Midnight and weekday change** | **Light on a static flag** |
+| ![Midnight flip and weekday change](GIFs/world-time-clock-midnight.gif) | ![Light reflection on a static flag](GIFs/world-time-clock-static-shine-8s.gif) |
+| **Flag animation styles** | **Wind strengths** |
+| ![Flag animation styles](Wind-Variants.gif) | ![Wind strength comparison](Wind-Strengths.gif) |
+
+[View the script in AWTRIX Hub](https://awtrix.de/script/HWtgMUHNVssJ)
 
 Show the time around the world with pixel flags, large digits and a weekday bar that follows each location's local date. Choose your locations, set their display order and switch between instant, fade and retro flip transitions.
 
