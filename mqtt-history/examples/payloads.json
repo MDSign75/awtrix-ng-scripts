@@ -1,0 +1,57 @@
+[
+  {
+    "mode": "plain",
+    "payload": "423.5 W",
+    "expected": 423.5
+  },
+  {
+    "mode": "plain",
+    "payload": "-80 W",
+    "expected": -80
+  },
+  {
+    "mode": "plain",
+    "payload": "21,5 C",
+    "expected": 21.5
+  },
+  {
+    "mode": "plain",
+    "payload": "1.2e3",
+    "expected": 1200
+  },
+  {
+    "mode": "json",
+    "path": "",
+    "payload": "\"21.5\"",
+    "expected": 21.5
+  },
+  {
+    "mode": "json",
+    "path": "ENERGY.Power",
+    "payload": "{\"ENERGY\":{\"Power\":423.5}}",
+    "expected": 423.5
+  },
+  {
+    "mode": "json",
+    "path": "readings.0.value",
+    "payload": "{\"readings\":[{\"value\":21.5}]}",
+    "expected": 21.5
+  },
+  {
+    "mode": "layout",
+    "region": "value",
+    "payload": "{\"layout\":{\"regions\":[{\"id\":\"value\",\"text\":\"21.5 C\"}]}}",
+    "expected": 21.5
+  },
+  {
+    "mode": "plain",
+    "payload": "unavailable",
+    "expected": null
+  },
+  {
+    "mode": "json",
+    "path": "missing",
+    "payload": "{\"value\":5}",
+    "expected": null
+  }
+]

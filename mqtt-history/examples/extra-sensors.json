@@ -1,0 +1,34 @@
+[
+  {
+    "topic": "sensors/air",
+    "source": "json",
+    "field": "measurements.co2",
+    "title": "CO2",
+    "unit": "ppm",
+    "decimals": 0,
+    "chart": "points",
+    "bucket": 300,
+    "aggregate": "mean",
+    "scale": "fixed",
+    "lower": 400,
+    "upper": 2000,
+    "tint": 4259839,
+    "stale": 180
+  },
+  {
+    "topic": "meter/telemetry",
+    "source": "json",
+    "field": "ENERGY.Power",
+    "title": "POWER",
+    "unit": "kW",
+    "decimals": 2,
+    "chart": "filled",
+    "factor": 0.001,
+    "offset": 0,
+    "bucket": 60,
+    "aggregate": "max",
+    "scale": "zero",
+    "tint": 56661,
+    "stale": 180
+  }
+]

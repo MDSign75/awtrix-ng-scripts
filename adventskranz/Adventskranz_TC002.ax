@@ -1,0 +1,494 @@
+# @name    Adventskranz
+# @desc    Animated Advent wreath with seven candle colors and four candle shapes
+# @author  MD..Sign & ChatGPT
+# @version 1.3.0
+# @display 52x16
+# @config  candle_order select "Candle order" default=1234 options=1234,1423,1324,4321,4132,4231 help="Order for lighting and burning down. Positions are numbered from left to right"
+# @config  blow_enabled bool "Blow mode on startup" default=false help="Initial state of blow mode. Use the center button to turn it on or off"
+# @config  blow_level slider "Blow threshold" default=155 min=50 max=245 step=5 help="Lower values make blowing easier to detect"
+
+var colors = [
+  0x000000, 0x17472E, 0x1D6240, 0x267B46, 0x389354, 0x52A263, 0x65351F, 0x795046,
+  0x80131D, 0x93502C, 0x961321, 0xBE373C, 0xC12932, 0xC7252E, 0xC87971, 0xD38E50,
+  0xDB3640, 0xEB625A, 0xED4549, 0xEE4751, 0xEE625A, 0xEF695F, 0xF2BF58, 0xF47A70,
+  0xFF7B18, 0xFF8C78, 0xFF9B88, 0xFF9D21, 0xFFC044, 0xFFE885, 0xFFF4C3
+]
+
+# Pixel data for the 52x16 display.
+# Each Advent week has a candle layer. Each rectangle uses five bytes:
+# x, y, width, height, and color index.
+var candle_layers = [
+  "070101011C060201011B070201011D080201011B070301010E130301010720030101072C0301010705040109080604020115"
+  "080401011A090401010A11040109081204030115150401090A1E040109081F04030115220401090A2A040109082B04030115"
+  "2E0401090A06050101100705010812080501080D090501011712050101101305010812140501080D1F050101102005010812"
+  "210501080D2B050101102C050108122D0501080D0606010115090601011412060101151F060101152B060101150607010610"
+  "090701060A12070106101F070106102B07010610",
+  "130101011C120201011B130201011D140201011B070301011C130301010E20030101072C03010107060401011B070401011D"
+  "080401011B1104010108120401011A1304020115150401090A1E040109081F04030115220401090A2A040109082B04030115"
+  "2E0401090A070501010E110501011712050101101305010812140501080D1F050101102005010812210501080D2B05010110"
+  "2C050108122D0501080D05060107080606020115080601011A090601010A110601011412060101151F060101152B06010115"
+  "06070101100707010612080701060D0907010117110701060812070106101F070106102B0701061006080101150908010114"
+  "0609010410090901040A",
+  "200101011C1F0201011B200201011E210201011B130301011C200301010E2C03010107120401011B130401011D140401011B"
+  "1E040109081F04020115210401011A220401010A2A040109082B040301152E0401090A070501011C130501010E1F05010110"
+  "2005010812210501080D22050101172B050101102C050108122D0501080D060601011B070601011D080601011B1106010108"
+  "120601011A1306020115150601070A1F0601011522060101142B06010115070701010E110701011712070101101307010612"
+  "140701060D1F07010610220701060A2B0701061005080105080608020115080801011A090801010A11080101141208010115"
+  "06090101100709010412080901040D090901011711090104081209010410060A010115090A010114060B010210090B01020A",
+  "2C0101011C2B0201011B2C0201011E2D0201011B200301011C2C0301010E1F0401011B200401011E210401011B2A04010108"
+  "2B0401011A2C040201152E0401090A130501011C200501010E2A050101172B050101102C050108122D0501080D120601011B"
+  "130601011D140601011B1E060107081F06020115210601011A220601010A2A060101142B06010115070701011C130701010E"
+  "1F070101102007010612210701060D22070101172A070106082B07010610060801011B070801011D080801011B1108010108"
+  "120801011A1308020115150801050A1F080101152208010114070901010E110901011712090101101309010412140901040D"
+  "1F09010410220901040A050A010308060A020115080A01011A090A01010A110A010114120A010115060B010210070B010212"
+  "080B01020D090B010117110B010208120B010210090C010114"
+]
+
+# The fir branches, bows, and pine cones cover the bottoms of the candles.
+var garland = bytes(
+  "160B010104270B010105280B010104030C0101090A0C0201040C0C02010C0E0C0101050F0C02010C160C010102170C010104"
+  "180C0201021A0C0101091C0C0101021D0C010103230C020104250C02010C270C010104280C02010C2F0C010104300C010103"
+  "310C010109020D010109030D01020F040D010209060D010105070D010102080D010103090D0201050B0D0101030C0D010113"
+  "0D0D01020C0E0D0102160F0D01020C100D010113110D010105120D010103130D010105140D010102150D020104170D010103"
+  "180D010104190D0101091A0D01020F1B0D0102091C0D0101031D0D0101051E0D0101021F0D010105200D020103230D010105"
+  "240D010104250D010113260D01020C270D010216280D01020C290D0101132A0D0301042D0D010203300D010109310D01020F"
+  "320D010209020E010106050E010101060E010102070E0401010B0E020103100E010104110E020102130E010103140E010101"
+  "150E010102160E010101170E010202180E010101190E0101061C0E0101011E0E0102031F0E010101200E010102210E010103"
+  "220E010101230E010103240E010102250E010103290E0101032A0E0101042B0E0101022C0E0101012E0E0101022F0E010103"
+  "300E010106030F010106070F020101090F0101020A0F0101010C0F0101010D0F0101130E0F0101040F0F010113100F020101"
+  "120F010103130F020102150F020101180F0201031A0F0101061B0F0201041D0F0101021F0F010102200F020103220F020101"
+  "240F010103250F010102260F010113270F010102280F010113290F0101022A0F0101032B0F0101012C0F010103310F010106"
+)
+
+# Each animation frame stores only changed pixels: x, y, and color index.
+var frames = [
+  [
+    "08001B08011C",
+    "06011C07011B",
+    "06011C07011B",
+    "07001C07021E0A0511",
+    "0700180A05110A0611",
+    "06001B06011C07021E0A05110A06110A0711",
+    "07001B0A070B0A0819",
+    "07011B0A080B0A0919",
+    "06001C06011C07021E0A090B0A0A19",
+    "0700180A0A0B0A0B19",
+    "07001B07021E0A0B0B0A0C19",
+    "07001B",
+    "07011B",
+    "07001B"
+  ],
+  [
+    "13001B08021B13021E08031C100511100611100711",
+    "12011C13011B06031C07031B0A071110070B100819",
+    "13011B13021E06031C07031B0A07110A081110080B100919",
+    "13011B14011C07021C07041E0A07110A08110A091110090B100A19",
+    "13001C07021813021E0A090B0A0A19100A0B100B19",
+    "14001814011C06021B13021E06031C07041E0A0A0B0A0B19100B0B100C19",
+    "12001812011C07021B13021E0A0B0B0A0C19",
+    "13011B14011C07031B",
+    "12011C13011B06021C06031C07041E",
+    "13001C070218",
+    "12001C12011C07021B13021E07041E",
+    "12001C12011C07021B",
+    "13001807031B100511",
+    "13001807021B100511100611"
+  ],
+  [
+    "20001813021B08041B13041E08051C0A09110A0A11100A0B100B19230B0B"
+    "230C19",
+    "1F00181F011C20021D12031C13031B06051C07051B0A09110A0A110A0B11"
+    "100B0B100C19",
+    "20001C20021D13031B13041E06051C07051B0A0B0B0A0C19",
+    "20001813031B14031C07041C07061E",
+    "21001821011C13021C20021D07041813041E",
+    "21001C21011C14021814031C06041B13041E06051C07061E",
+    "20001C12021820021D12031C07041B13041E",
+    "20001C13031B14031C07051B230511",
+    "20001C12031C13031B06041C06051C23051107061E230611",
+    "20001C13021C20021D070418230511230611230711",
+    "1F001B1F011C12021C12031C07041B13041E07061E10071123070B230819",
+    "20011B12021C12031C07041B10071110081123080B230919",
+    "20011B13021807051B10071110081110091123090B230A19",
+    "20011B21011C13021807041B0A091110090B100A19230A0B230B19"
+  ],
+  [
+    "2D001B2D011C2002182C021D13041B08061B13061E08071C",
+    "2C001B1F02181F031C20041D12051C13051B06071C07071B",
+    "2B001C2B011C20021C20041D13051B29051113061E06071C07071B",
+    "2C001B20021813051B14051C29051107061C29061107081E",
+    "2D00182D011C2102182C021D21031C13041C20041D29051107061813061E"
+    "290611290711",
+    "2B001C2B011C21021C2C021D21031C14041814051C06061B13061E06071C"
+    "23071129070B07081E290819",
+    "2C001820021C12041820041D12051C07061B13061E23071123081129080B"
+    "290919",
+    "2B00182B011C20021C13051B14051C07071B23071123081123091129090B"
+    "290A19",
+    "2C001820021C2C021D12051C13051B06061C06071C07081E10091123090B"
+    "230A19290A0B290B19",
+    "2D001C2D011C20021C13041C20041D070618100911100A11230A0B230B19"
+    "290B0B290C19",
+    "2B00182B011C1F021B1F031C12041C12051C07061B13061E07081E100911"
+    "100A11100B11230B0B230C19",
+    "2C001C2C021D20031B12041C12051C07061B0A0B11100B0B100C19",
+    "2C001C20031B13041807071B0A0B110A0C11",
+    "2C00182C021D20031B21031C13041807061B0A0B110A0C11"
+  ]
+]
+
+# Cumulative frame end times in milliseconds.
+var frame_ends = [210, 350, 640, 810, 1040, 1210, 1470, 1640, 1860, 2010, 2210, 2510, 2670, 2910]
+
+# Adjacent wick centers are 10 pixels apart.
+var source_centers = [7, 19, 32, 44]
+var candle_centers = [10, 20, 30, 40]
+# Fixed cross-sections from row 5 to row 12. Burning exposes the wider rows.
+var round_widths = [4, 6, 7, 8, 8, 8, 6, 4]
+var round_flame_lean = [0, 0, -1, -1, 0, 1, 1, 0, -1, 0, 1, 1, 0, 0]
+
+# The artwork is ordered by lighting week. Map those slots to display positions.
+var candle_orders = {
+  "1234": [0, 1, 2, 3],
+  "1423": [0, 3, 1, 2],
+  "1324": [0, 2, 1, 3],
+  "4321": [3, 2, 1, 0],
+  "4132": [3, 0, 2, 1],
+  "4231": [3, 1, 2, 0]
+}
+
+# Map source colors to wax shades from shadow to highlight. Other colors use -1.
+var wax_tones = [
+  -1, -1, -1, -1, -1, -1, -1, -1, 0, -1, 1, 1, -1, 1, -1, -1,
+  1, 2, 2, -1, 2, 2, -1, 3, -1, 3, 3, -1, -1, -1, -1
+]
+var wax_palettes = [
+  [0x80131D, 0xDB3640, 0xED4549, 0xFF9B88], # Red
+  [0x18365B, 0x347BB7, 0x69B6EB, 0xC1EDFF], # Ice blue
+  [0x214423, 0x4C874D, 0x82B968, 0xD3ED9D], # Fir green
+  [0x805119, 0xB77B20, 0xE1AD3C, 0xFFDD83], # Gold
+  [0x776344, 0xBEA579, 0xE4D4AC, 0xFFF5DA], # Ivory
+  [0x48226B, 0x844BC3, 0xAC71E7, 0xE2AAFA], # Violet
+  [0x72334C, 0xB9567A, 0xE8799C, 0xFFB2C9]  # Pink
+]
+
+class Adventskranz
+  var week, background, animation, wax_color, shape, flames_on, candle_order
+  var blow_enabled, blow_level, blow_next, blow_ready, blow_baseline, blow_started
+
+  def init()
+    self.week = 0
+    self.wax_color = 0
+    self.shape = 0
+    self.flames_on = true
+    self.candle_order = candle_orders.find(str(store.get("candle_order")), candle_orders["1234"])
+    self.blow_enabled = store.get("blow_enabled") == true
+    self.blow_level = int(store.get("blow_level"))
+    self.reset_blow(now_ms())
+  end
+
+  def advent_week()
+    var m = month()
+    var d = day()
+    var weekday_now = weekday()
+    if d < 1 || weekday_now < 0
+      return 0
+    end
+    if m == 11
+      d -= 30
+    elif m != 12 || d > 26
+      return 0
+    end
+
+    # d is the day in December, with November 30 represented as day 0.
+    # The fourth Advent Sunday falls on or before December 24.
+    var christmas_eve_weekday = (weekday_now + 24 - d + 7) % 7
+    var first_advent = 24 - christmas_eve_weekday - 21
+    if d < first_advent
+      return 0
+    end
+    var elapsed_weeks = (d - first_advent) / 7
+    return elapsed_weeks >= 3 ? 4 : elapsed_weeks + 1
+  end
+
+  def loop()
+    var new_week = self.advent_week()
+    if new_week == self.week
+      return
+    end
+    self.week = new_week
+    self.flames_on = true
+    self.reset_blow(now_ms())
+    if new_week == 0
+      self.background = nil
+      self.animation = nil
+      return
+    end
+    self.background = bytes(candle_layers[new_week - 1])
+    self.animation = []
+    for packed : frames[new_week - 1]
+      self.animation.push(bytes(packed))
+    end
+  end
+
+  def should_show()
+    self.loop()
+    return self.week > 0
+  end
+
+  def on_show()
+    self.loop()
+    self.reset_blow(now_ms())
+  end
+
+  def reset_blow(now)
+    self.blow_next = now
+    self.blow_ready = now + 400
+    self.blow_baseline = nil
+    self.blow_started = nil
+  end
+
+  def toggle_flames()
+    self.flames_on = !self.flames_on
+    if self.flames_on
+      self.reset_blow(now_ms())
+    end
+  end
+
+  def check_blow(now)
+    if now < self.blow_next
+      return
+    end
+    self.blow_next = now + 50
+
+    # In Auto mode, music analysis reads playback while the speaker is active.
+    if music.playing()
+      self.blow_ready = now + 400
+      self.blow_baseline = nil
+      self.blow_started = nil
+      return
+    end
+
+    var level = music.level()
+    if self.blow_baseline == nil
+      self.blow_baseline = level
+    end
+
+    # Require a rise above the room level that outlasts a brief click.
+    if now >= self.blow_ready && level >= self.blow_level && level >= self.blow_baseline + 25
+      if self.blow_started == nil
+        self.blow_started = now
+      elif now - self.blow_started >= 220
+        self.flames_on = false
+      end
+    else
+      self.blow_started = nil
+      self.blow_baseline = (7 * self.blow_baseline + level) / 8.0
+    end
+  end
+
+  def on_knob(event)
+    if self.week == 0
+      return false
+    end
+    var choices = size(wax_palettes)
+    if event == "left"
+      self.wax_color = (self.wax_color + choices - 1) % choices
+    elif event == "right"
+      self.wax_color = (self.wax_color + 1) % choices
+    elif event == "press"
+      self.toggle_flames()
+    else
+      return false
+    end
+    return true
+  end
+
+  def on_button(btn)
+    if self.week == 0
+      return false
+    end
+    if btn == "left"
+      self.shape = (self.shape + 3) % 4
+    elif btn == "right"
+      self.shape = (self.shape + 1) % 4
+    elif btn == "select"
+      self.blow_enabled = !self.blow_enabled
+      self.reset_blow(now_ms())
+    else
+      return false
+    end
+    return true
+  end
+
+  def wax_pixel_color(index)
+    if self.wax_color == 0
+      return colors[index]
+    end
+    return wax_palettes[self.wax_color][wax_tones[index]]
+  end
+
+  def burned_weeks(candle)
+    return max(0, self.week - 1 - candle)
+  end
+
+  def wick_row(candle)
+    return 3 + 2 * self.burned_weeks(candle)
+  end
+
+  def wick_offset(candle)
+    if self.shape == 1
+      return -1
+    elif self.shape == 2 || self.shape == 3
+      # Compact candles burn down one row per week to keep each height distinct.
+      var fresh_offset = self.shape == 2 ? 2 : 1
+      return fresh_offset - self.burned_weeks(candle)
+    end
+    return 0
+  end
+
+  def body_width(y)
+    if self.shape == 3
+      return round_widths[y - 5]
+    end
+    return self.shape == 1 ? 4 : 8
+  end
+
+  def draw_body(candle)
+    var center = candle_centers[self.candle_order[candle]]
+    var top = self.wick_row(candle) + self.wick_offset(candle) + 1
+    var palette = wax_palettes[self.wax_color]
+    for y : top..12
+      var w = self.body_width(y)
+      var x = center - (w - 1) / 2
+      rect_fill(x, y, w, 1, y == top ? palette[2] : palette[0])
+      rect_fill(x + 1, y, w - 2, 1, y == top ? palette[3] : palette[1])
+      if y > top && y < 12
+        pixel(x + 1, y, palette[2])
+      end
+    end
+  end
+
+  def draw_round_flame(candle, frame)
+    var x = candle_centers[self.candle_order[candle]]
+    var y = self.wick_row(candle) + self.wick_offset(candle) - 1
+    var phase = (frame + candle * 3) % size(round_flame_lean)
+    var lean = round_flame_lean[phase]
+
+    # Keep the hot center immediately above the wick. Only the tip changes shape.
+    pixel(x - 1, y, 0xFF9D21)
+    pixel(x, y, phase % 3 == 0 ? 0xFFF4C3 : 0xFFE885)
+    pixel(x + 1, y, 0xFF9D21)
+    pixel(x, y - 1, 0xFFC044)
+    if lean != 0
+      pixel(x + lean, y - 1, 0xFF9D21)
+    end
+    if phase % 7 != 3
+      pixel(x + lean, y - 2, 0xFF7B18)
+    end
+  end
+
+  def draw_animation(now)
+    var phase = now % frame_ends[size(frame_ends) - 1]
+    var frame = 0
+    while phase >= frame_ends[frame]
+      frame += 1
+    end
+
+    var changes = self.animation[frame]
+    var count = changes.size()
+    var i = 0
+    while i < count
+      var x = changes[i]
+      var y = changes[i + 1]
+      var index = changes[i + 2]
+      i += 3
+      var candle = x / 13
+      if candle >= self.week
+        continue
+      end
+      var center = candle_centers[self.candle_order[candle]]
+      var dx = x - source_centers[candle]
+      if wax_tones[index] >= 0
+        if self.shape != 0
+          var top = self.wick_row(candle) + self.wick_offset(candle) + 1
+          if self.shape == 3
+            # Keep the animated wax inside the round silhouette and below the rim.
+            y = max(y, top + 1)
+            var w = self.body_width(y)
+            dx = dx < 0 ? 0 - (w - 1) / 2 : w / 2
+          else
+            y = max(y, top)
+            var half = self.body_width(y) / 2
+            dx = dx < 0 ? -half : half + 1
+          end
+        end
+        pixel(center + dx, y, self.wax_pixel_color(index))
+      elif self.shape != 3
+        pixel(center + dx, max(0, y + self.wick_offset(candle)), colors[index])
+      end
+    end
+    if self.shape == 3
+      for candle : 0..self.week - 1
+        self.draw_round_flame(candle, frame)
+      end
+    end
+
+  end
+
+  def draw()
+    clear()
+    if self.week == 0
+      return
+    end
+
+    var now = now_ms()
+    # Only draw() requests microphone snapshots for the app on the display.
+    if self.blow_enabled && self.flames_on
+      self.check_blow(now)
+    end
+
+    var art = self.background
+    var count = art.size()
+    var i = 0
+    while i < count
+      var x = art[i]
+      var y = art[i + 1]
+      var index = art[i + 4]
+      var candle = x / 13
+      var moved_x = x + candle_centers[self.candle_order[candle]] - source_centers[candle]
+      var is_flame = index == 24 || index >= 27
+      if is_flame || index == 7 || index == 14
+        if !is_flame || (self.flames_on && candle < self.week && self.shape != 3)
+          var moved_y = max(0, y + self.wick_offset(candle))
+          pixel(moved_x, moved_y, colors[index])
+        end
+      elif self.shape == 0
+        rect_fill(moved_x, y, art[i + 2], art[i + 3], self.wax_pixel_color(index))
+      end
+      i += 5
+    end
+    if self.shape != 0
+      for candle : 0..3
+        self.draw_body(candle)
+      end
+    end
+
+    if self.flames_on
+      self.draw_animation(now)
+    end
+    # Draw the garland last so every candle shape and wax drip sits behind it.
+    count = garland.size()
+    i = 0
+    while i < count
+      rect_fill(garland[i], garland[i + 1], garland[i + 2], garland[i + 3], colors[garland[i + 4]])
+      i += 5
+    end
+
+    if self.blow_enabled
+      pixel(51, 7, 0x008EA3)
+    end
+  end
+end
+
+return Adventskranz()

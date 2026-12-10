@@ -1,0 +1,899 @@
+# @name MQTT History
+# @desc Multi-sensor MQTT history with filled bars or points for AWTRIX NG
+# @version 3.0.4
+# @display 52x16
+# @config prefix text "Optional topic prefix" default="" maxlen=128 help="Replaces {prefix} in sensor topics; leave empty for full topics" group="General"
+# @config pagetime number "Seconds per sensor" default=7 min=2 max=60 unit=s group="General"
+# @config stale number "Default stale timeout" default=180 min=1 max=604800 unit=s group="General"
+# @config negative color "Negative value color" default=#00CCFF group="General"
+# @config gradients bool "Chart gradient" default=false group="General"
+# @config extras text "Extra sensors (JSON array)" default="[]" maxlen=12000 help="Optional additional channels, up to 32 active channels total" group="Expansion"
+# @config s1_enabled bool "Enabled" default=true  group="Sensor 01"
+# @config s1_topic text "Exact MQTT topic" default="sensors/power" maxlen=256 group="Sensor 01"
+# @config s1_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 01"
+# @config s1_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 01"
+# @config s1_region text "Layout value region" default="value" maxlen=48 group="Sensor 01"
+# @config s1_tail text "Append layout region" default="" maxlen=48 group="Sensor 01"
+# @config s1_title text "Title" default="POWER" maxlen=24 group="Sensor 01"
+# @config s1_unit text "Unit" default="W" maxlen=12 group="Sensor 01"
+# @config s1_decimals number "Decimal places" default=0 min=0 max=3 group="Sensor 01"
+# @config s1_title_color color "Title color" default=#FFAA00  group="Sensor 01"
+# @config s1_value_color color "Value color" default=#FFFFFF  group="Sensor 01"
+# @config s1_tint color "Chart color" default=#00DD55  group="Sensor 01"
+# @config s1_chart select "Chart style" default=filled options=filled,points group="Sensor 01"
+# @config s1_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 01"
+# @config s1_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 01"
+# @config s1_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 01"
+# @config s1_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 01"
+# @config s1_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 01"
+# @config s1_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 01"
+# @config s1_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 01"
+# @config s1_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 01"
+# @config s1_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 01"
+# @config s2_enabled bool "Enabled" default=false  group="Sensor 02"
+# @config s2_topic text "Exact MQTT topic" default="sensors/temperature" maxlen=256 group="Sensor 02"
+# @config s2_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 02"
+# @config s2_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 02"
+# @config s2_region text "Layout value region" default="value" maxlen=48 group="Sensor 02"
+# @config s2_tail text "Append layout region" default="" maxlen=48 group="Sensor 02"
+# @config s2_title text "Title" default="TEMP" maxlen=24 group="Sensor 02"
+# @config s2_unit text "Unit" default="C" maxlen=12 group="Sensor 02"
+# @config s2_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 02"
+# @config s2_title_color color "Title color" default=#FFAA00  group="Sensor 02"
+# @config s2_value_color color "Value color" default=#FFFFFF  group="Sensor 02"
+# @config s2_tint color "Chart color" default=#FF8844  group="Sensor 02"
+# @config s2_chart select "Chart style" default=filled options=filled,points group="Sensor 02"
+# @config s2_bucket number "Seconds per column" default=1800 min=60 max=86400 unit=s group="Sensor 02"
+# @config s2_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 02"
+# @config s2_scale select "Scale mode" default=auto options=zero,auto,fixed group="Sensor 02"
+# @config s2_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 02"
+# @config s2_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 02"
+# @config s2_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 02"
+# @config s2_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 02"
+# @config s2_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 02"
+# @config s2_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 02"
+# @config s3_enabled bool "Enabled" default=false  group="Sensor 03"
+# @config s3_topic text "Exact MQTT topic" default="sensors/humidity" maxlen=256 group="Sensor 03"
+# @config s3_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 03"
+# @config s3_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 03"
+# @config s3_region text "Layout value region" default="value" maxlen=48 group="Sensor 03"
+# @config s3_tail text "Append layout region" default="" maxlen=48 group="Sensor 03"
+# @config s3_title text "Title" default="HUMIDITY" maxlen=24 group="Sensor 03"
+# @config s3_unit text "Unit" default="%" maxlen=12 group="Sensor 03"
+# @config s3_decimals number "Decimal places" default=0 min=0 max=3 group="Sensor 03"
+# @config s3_title_color color "Title color" default=#FFAA00  group="Sensor 03"
+# @config s3_value_color color "Value color" default=#FFFFFF  group="Sensor 03"
+# @config s3_tint color "Chart color" default=#40CFFF  group="Sensor 03"
+# @config s3_chart select "Chart style" default=filled options=filled,points group="Sensor 03"
+# @config s3_bucket number "Seconds per column" default=1800 min=60 max=86400 unit=s group="Sensor 03"
+# @config s3_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 03"
+# @config s3_scale select "Scale mode" default=fixed options=zero,auto,fixed group="Sensor 03"
+# @config s3_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 03"
+# @config s3_upper number "Fixed upper bound" default=100 min=-1000000 max=1000000 group="Sensor 03"
+# @config s3_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 03"
+# @config s3_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 03"
+# @config s3_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 03"
+# @config s3_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 03"
+# @config s4_enabled bool "Enabled" default=false  group="Sensor 04"
+# @config s4_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 04"
+# @config s4_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 04"
+# @config s4_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 04"
+# @config s4_region text "Layout value region" default="value" maxlen=48 group="Sensor 04"
+# @config s4_tail text "Append layout region" default="" maxlen=48 group="Sensor 04"
+# @config s4_title text "Title" default="SENSOR 4" maxlen=24 group="Sensor 04"
+# @config s4_unit text "Unit" default="" maxlen=12 group="Sensor 04"
+# @config s4_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 04"
+# @config s4_title_color color "Title color" default=#FFAA00  group="Sensor 04"
+# @config s4_value_color color "Value color" default=#FFFFFF  group="Sensor 04"
+# @config s4_tint color "Chart color" default=#00DD55  group="Sensor 04"
+# @config s4_chart select "Chart style" default=filled options=filled,points group="Sensor 04"
+# @config s4_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 04"
+# @config s4_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 04"
+# @config s4_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 04"
+# @config s4_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 04"
+# @config s4_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 04"
+# @config s4_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 04"
+# @config s4_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 04"
+# @config s4_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 04"
+# @config s4_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 04"
+# @config s5_enabled bool "Enabled" default=false  group="Sensor 05"
+# @config s5_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 05"
+# @config s5_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 05"
+# @config s5_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 05"
+# @config s5_region text "Layout value region" default="value" maxlen=48 group="Sensor 05"
+# @config s5_tail text "Append layout region" default="" maxlen=48 group="Sensor 05"
+# @config s5_title text "Title" default="SENSOR 5" maxlen=24 group="Sensor 05"
+# @config s5_unit text "Unit" default="" maxlen=12 group="Sensor 05"
+# @config s5_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 05"
+# @config s5_title_color color "Title color" default=#FFAA00  group="Sensor 05"
+# @config s5_value_color color "Value color" default=#FFFFFF  group="Sensor 05"
+# @config s5_tint color "Chart color" default=#00DD55  group="Sensor 05"
+# @config s5_chart select "Chart style" default=filled options=filled,points group="Sensor 05"
+# @config s5_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 05"
+# @config s5_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 05"
+# @config s5_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 05"
+# @config s5_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 05"
+# @config s5_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 05"
+# @config s5_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 05"
+# @config s5_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 05"
+# @config s5_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 05"
+# @config s5_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 05"
+# @config s6_enabled bool "Enabled" default=false  group="Sensor 06"
+# @config s6_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 06"
+# @config s6_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 06"
+# @config s6_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 06"
+# @config s6_region text "Layout value region" default="value" maxlen=48 group="Sensor 06"
+# @config s6_tail text "Append layout region" default="" maxlen=48 group="Sensor 06"
+# @config s6_title text "Title" default="SENSOR 6" maxlen=24 group="Sensor 06"
+# @config s6_unit text "Unit" default="" maxlen=12 group="Sensor 06"
+# @config s6_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 06"
+# @config s6_title_color color "Title color" default=#FFAA00  group="Sensor 06"
+# @config s6_value_color color "Value color" default=#FFFFFF  group="Sensor 06"
+# @config s6_tint color "Chart color" default=#00DD55  group="Sensor 06"
+# @config s6_chart select "Chart style" default=filled options=filled,points group="Sensor 06"
+# @config s6_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 06"
+# @config s6_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 06"
+# @config s6_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 06"
+# @config s6_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 06"
+# @config s6_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 06"
+# @config s6_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 06"
+# @config s6_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 06"
+# @config s6_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 06"
+# @config s6_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 06"
+# @config s7_enabled bool "Enabled" default=false  group="Sensor 07"
+# @config s7_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 07"
+# @config s7_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 07"
+# @config s7_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 07"
+# @config s7_region text "Layout value region" default="value" maxlen=48 group="Sensor 07"
+# @config s7_tail text "Append layout region" default="" maxlen=48 group="Sensor 07"
+# @config s7_title text "Title" default="SENSOR 7" maxlen=24 group="Sensor 07"
+# @config s7_unit text "Unit" default="" maxlen=12 group="Sensor 07"
+# @config s7_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 07"
+# @config s7_title_color color "Title color" default=#FFAA00  group="Sensor 07"
+# @config s7_value_color color "Value color" default=#FFFFFF  group="Sensor 07"
+# @config s7_tint color "Chart color" default=#00DD55  group="Sensor 07"
+# @config s7_chart select "Chart style" default=filled options=filled,points group="Sensor 07"
+# @config s7_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 07"
+# @config s7_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 07"
+# @config s7_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 07"
+# @config s7_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 07"
+# @config s7_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 07"
+# @config s7_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 07"
+# @config s7_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 07"
+# @config s7_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 07"
+# @config s7_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 07"
+# @config s8_enabled bool "Enabled" default=false  group="Sensor 08"
+# @config s8_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 08"
+# @config s8_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 08"
+# @config s8_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 08"
+# @config s8_region text "Layout value region" default="value" maxlen=48 group="Sensor 08"
+# @config s8_tail text "Append layout region" default="" maxlen=48 group="Sensor 08"
+# @config s8_title text "Title" default="SENSOR 8" maxlen=24 group="Sensor 08"
+# @config s8_unit text "Unit" default="" maxlen=12 group="Sensor 08"
+# @config s8_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 08"
+# @config s8_title_color color "Title color" default=#FFAA00  group="Sensor 08"
+# @config s8_value_color color "Value color" default=#FFFFFF  group="Sensor 08"
+# @config s8_tint color "Chart color" default=#00DD55  group="Sensor 08"
+# @config s8_chart select "Chart style" default=filled options=filled,points group="Sensor 08"
+# @config s8_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 08"
+# @config s8_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 08"
+# @config s8_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 08"
+# @config s8_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 08"
+# @config s8_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 08"
+# @config s8_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 08"
+# @config s8_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 08"
+# @config s8_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 08"
+# @config s8_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 08"
+# @config s9_enabled bool "Enabled" default=false  group="Sensor 09"
+# @config s9_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 09"
+# @config s9_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 09"
+# @config s9_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 09"
+# @config s9_region text "Layout value region" default="value" maxlen=48 group="Sensor 09"
+# @config s9_tail text "Append layout region" default="" maxlen=48 group="Sensor 09"
+# @config s9_title text "Title" default="SENSOR 9" maxlen=24 group="Sensor 09"
+# @config s9_unit text "Unit" default="" maxlen=12 group="Sensor 09"
+# @config s9_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 09"
+# @config s9_title_color color "Title color" default=#FFAA00  group="Sensor 09"
+# @config s9_value_color color "Value color" default=#FFFFFF  group="Sensor 09"
+# @config s9_tint color "Chart color" default=#00DD55  group="Sensor 09"
+# @config s9_chart select "Chart style" default=filled options=filled,points group="Sensor 09"
+# @config s9_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 09"
+# @config s9_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 09"
+# @config s9_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 09"
+# @config s9_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 09"
+# @config s9_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 09"
+# @config s9_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 09"
+# @config s9_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 09"
+# @config s9_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 09"
+# @config s9_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 09"
+# @config s10_enabled bool "Enabled" default=false  group="Sensor 10"
+# @config s10_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 10"
+# @config s10_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 10"
+# @config s10_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 10"
+# @config s10_region text "Layout value region" default="value" maxlen=48 group="Sensor 10"
+# @config s10_tail text "Append layout region" default="" maxlen=48 group="Sensor 10"
+# @config s10_title text "Title" default="SENSOR 10" maxlen=24 group="Sensor 10"
+# @config s10_unit text "Unit" default="" maxlen=12 group="Sensor 10"
+# @config s10_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 10"
+# @config s10_title_color color "Title color" default=#FFAA00  group="Sensor 10"
+# @config s10_value_color color "Value color" default=#FFFFFF  group="Sensor 10"
+# @config s10_tint color "Chart color" default=#00DD55  group="Sensor 10"
+# @config s10_chart select "Chart style" default=filled options=filled,points group="Sensor 10"
+# @config s10_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 10"
+# @config s10_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 10"
+# @config s10_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 10"
+# @config s10_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 10"
+# @config s10_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 10"
+# @config s10_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 10"
+# @config s10_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 10"
+# @config s10_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 10"
+# @config s10_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 10"
+# @config s11_enabled bool "Enabled" default=false  group="Sensor 11"
+# @config s11_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 11"
+# @config s11_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 11"
+# @config s11_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 11"
+# @config s11_region text "Layout value region" default="value" maxlen=48 group="Sensor 11"
+# @config s11_tail text "Append layout region" default="" maxlen=48 group="Sensor 11"
+# @config s11_title text "Title" default="SENSOR 11" maxlen=24 group="Sensor 11"
+# @config s11_unit text "Unit" default="" maxlen=12 group="Sensor 11"
+# @config s11_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 11"
+# @config s11_title_color color "Title color" default=#FFAA00  group="Sensor 11"
+# @config s11_value_color color "Value color" default=#FFFFFF  group="Sensor 11"
+# @config s11_tint color "Chart color" default=#00DD55  group="Sensor 11"
+# @config s11_chart select "Chart style" default=filled options=filled,points group="Sensor 11"
+# @config s11_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 11"
+# @config s11_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 11"
+# @config s11_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 11"
+# @config s11_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 11"
+# @config s11_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 11"
+# @config s11_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 11"
+# @config s11_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 11"
+# @config s11_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 11"
+# @config s11_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 11"
+# @config s12_enabled bool "Enabled" default=false  group="Sensor 12"
+# @config s12_topic text "Exact MQTT topic" default="" maxlen=256 group="Sensor 12"
+# @config s12_source select "Payload type" default=auto options=auto,plain,json,layout group="Sensor 12"
+# @config s12_field text "JSON path" default="value" maxlen=128 help="Dot path, e.g. ENERGY.Power or readings.0.value; empty for scalar JSON" group="Sensor 12"
+# @config s12_region text "Layout value region" default="value" maxlen=48 group="Sensor 12"
+# @config s12_tail text "Append layout region" default="" maxlen=48 group="Sensor 12"
+# @config s12_title text "Title" default="SENSOR 12" maxlen=24 group="Sensor 12"
+# @config s12_unit text "Unit" default="" maxlen=12 group="Sensor 12"
+# @config s12_decimals number "Decimal places" default=1 min=0 max=3 group="Sensor 12"
+# @config s12_title_color color "Title color" default=#FFAA00  group="Sensor 12"
+# @config s12_value_color color "Value color" default=#FFFFFF  group="Sensor 12"
+# @config s12_tint color "Chart color" default=#00DD55  group="Sensor 12"
+# @config s12_chart select "Chart style" default=filled options=filled,points group="Sensor 12"
+# @config s12_bucket number "Seconds per column" default=60 min=60 max=86400 unit=s group="Sensor 12"
+# @config s12_aggregate select "Window aggregation" default=mean options=mean,last,min,max group="Sensor 12"
+# @config s12_scale select "Scale mode" default=zero options=zero,auto,fixed group="Sensor 12"
+# @config s12_lower number "Fixed lower bound" default=0 min=-1000000 max=1000000 group="Sensor 12"
+# @config s12_upper number "Fixed upper bound" default=5000 min=-1000000 max=1000000 group="Sensor 12"
+# @config s12_factor number "Multiply by" default=1 min=-1000000 max=1000000 step=0.001 group="Sensor 12"
+# @config s12_offset number "Add offset" default=0 min=-1000000 max=1000000 step=0.001 group="Sensor 12"
+# @config s12_stale number "Stale timeout" default=180 min=1 max=604800 unit=s group="Sensor 12"
+# @config s12_reject text "Rejected numeric values" default="" maxlen=256 help="Semicolon-separated values; empty = no filter; applied after conversion" group="Sensor 12"
+
+import json
+import string
+
+class HistoryChannel
+  var history, bars, label, seen_at, invalid, dirty
+  var title_color, value_color, runs, chart, source, factor, offset, reject
+  var topic, region, tail, path, title, unit, number_format, tint, negative, palette
+  var bucket_ms, aggregate, scale, lower, upper, stale_ms
+  var started, boundary, count, total, last, smallest, largest
+
+  def init(cfg)
+    self.topic = cfg.find("topic", "")
+    self.region = cfg.find("region", "value")
+    self.tail = cfg.find("tail", "")
+    self.path = []
+    var field = cfg.find("field", "value")
+    if field != ""
+      for part : string.split(field, ".")
+        var index = re.search("^[0-9]+$", part) != nil ? int(part) : -1
+        self.path.push([part, index])
+      end
+    end
+    self.title = cfg.find("title", "SENSOR")
+    self.unit = cfg.find("unit", "")
+    self.number_format = ["%.0f", "%.1f", "%.2f", "%.3f"][int(cfg.find("decimals", 1))]
+    self.tint = cfg.find("tint", 56661)
+    self.palette = cfg.find("palette")
+    self.negative = cfg.find("negative", 52479)
+    self.bucket_ms = int(cfg.find("bucket", 60)) * 1000
+    self.aggregate = cfg.find("aggregate", "mean")
+    self.scale = cfg.find("scale", "zero")
+    self.lower = cfg.find("lower", 0)
+    self.upper = cfg.find("upper", 5000)
+    self.stale_ms = int(cfg.find("stale", 150)) * 1000
+    self.history = []
+    self.bars = nil
+    self.label = self.title + " --"
+    self.seen_at = 0
+    self.invalid = false
+    self.title_color = cfg.find("title_color", 16755200)
+    self.value_color = cfg.find("value_color", 16777215)
+    self.runs = [[self.title + " ", self.title_color], ["--", self.value_color]]
+    self.reject = cfg.find("reject", [])
+    self.chart = cfg.find("chart", "filled")
+    self.source = cfg.find("source", "auto")
+    self.factor = cfg.find("factor", 1.0)
+    self.offset = cfg.find("offset", 0.0)
+    self.started = false
+    self.boundary = 0
+    self.reset_bucket()
+  end
+
+  def reset_bucket()
+    self.dirty = true
+    self.count = 0
+    self.total = 0.0
+    self.last = nil
+    self.smallest = nil
+    self.largest = nil
+  end
+
+  def bucket_value()
+    if self.count == 0 return nil end
+    if self.aggregate == "last" return self.last end
+    if self.aggregate == "min" return self.smallest end
+    if self.aggregate == "max" return self.largest end
+    return self.total / self.count
+  end
+
+  def keep(value)
+    self.history.push(value)
+    if size(self.history) > width() - 1 self.history.remove(0) end
+  end
+
+  def advance(stamp)
+    if !self.started return end
+    if stamp < self.boundary
+      self.history = []
+      self.reset_bucket()
+      self.boundary = stamp
+      return
+    end
+    var steps = int((stamp - self.boundary) / self.bucket_ms)
+    if steps == 0 return end
+    if steps >= width()
+      self.history = []
+      var i = 0
+      while i < width() - 1
+        self.keep(nil)
+        i += 1
+      end
+    else
+      self.keep(self.bucket_value())
+      var i = 1
+      while i < steps
+        self.keep(nil)
+        i += 1
+      end
+    end
+    self.boundary += steps * self.bucket_ms
+    self.reset_bucket()
+  end
+
+  def number_from(value)
+    if type(value) == "int" || type(value) == "real" return value end
+    if type(value) != "string" return nil end
+    var direct = num(value)
+    if direct != nil return direct end
+    var match = re.search("^\\s*([-+]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][-+]?[0-9]+)?)(\\s|$)", value)
+    if match == nil return nil end
+    return num(string.replace(match[1], ",", "."))
+  end
+
+  def from_path(data)
+    for step : self.path
+      if isinstance(data, map)
+        data = data.find(step[0])
+      elif isinstance(data, list)
+        var index = step[1]
+        if index < 0 || index >= size(data) return nil end
+        data = data[index]
+      else
+        return nil
+      end
+      if data == nil return nil end
+    end
+    return self.number_from(data)
+  end
+
+  def extract(payload)
+    if self.source == "plain" return self.number_from(payload) end
+    if self.source == "auto"
+      var plain = self.number_from(payload)
+      if plain != nil return plain end
+    end
+    var data = json.load(payload)
+    if self.source == "json" return self.from_path(data) end
+    if !isinstance(data, map) return self.number_from(data) end
+    var spec = data.find("layout")
+    if isinstance(spec, map)
+      var regions = spec.find("regions")
+      if !isinstance(regions, list) return nil end
+      var primary = nil
+      var suffix = nil
+      for item : regions
+        if isinstance(item, map)
+          if item.find("id") == self.region primary = item.find("text") end
+          if self.tail != "" && item.find("id") == self.tail suffix = item.find("text") end
+        end
+      end
+      if self.tail != ""
+        if primary == nil || suffix == nil return nil end
+        return self.number_from(str(primary) + str(suffix))
+      end
+      return self.number_from(primary)
+    end
+    if self.source == "layout" return nil end
+    return self.from_path(data)
+  end
+
+  def receive(payload)
+    var value = nil
+    try
+      value = self.extract(payload)
+    except ..
+      value = nil
+    end
+    if value == nil
+      self.invalid = true
+      return
+    end
+    value = value * self.factor + self.offset
+    if !(value >= -1000000000000.0 && value <= 1000000000000.0)
+      self.invalid = true
+      return
+    end
+    for blocked : self.reject
+      var difference = value - blocked
+      if difference < 0 difference = -difference end
+      if difference <= 0.00001
+        self.invalid = true
+        return
+      end
+    end
+    var stamp = now_ms()
+    if !self.started
+      self.started = true
+      self.boundary = stamp
+    end
+    self.advance(stamp)
+    self.total += value
+    self.count += 1
+    self.last = value
+    if self.smallest == nil || value < self.smallest self.smallest = value end
+    if self.largest == nil || value > self.largest self.largest = value end
+    self.seen_at = stamp
+    self.invalid = false
+    var formatted = format(self.number_format, real(value))
+    self.label = self.title + " " + formatted + " " + self.unit
+    self.runs = [[self.title + " ", self.title_color],
+                 [formatted + " " + self.unit, self.value_color]]
+    self.dirty = true
+  end
+
+  def rebuild()
+    if !self.dirty && self.bars != nil return end
+    var current = self.bucket_value()
+    var count = size(self.history)
+    var low = self.lower
+    var high = self.upper
+    if self.scale != "fixed"
+      low = nil
+      high = nil
+      var i = 0
+      while i <= count
+        var value = i < count ? self.history[i] : current
+        if value != nil
+          if low == nil || value < low low = value end
+          if high == nil || value > high high = value end
+        end
+        i += 1
+      end
+      if low == nil low = 0 end
+      if high == nil high = 1 end
+      if self.scale == "zero"
+        low = min(0, low)
+        high = max(0, high)
+      end
+    end
+    if high <= low
+      low -= 0.5
+      high += 0.5
+    end
+    var span = max(1, height() - 9)
+    var bottom = height() - 1
+    var base = bottom - int((max(low, min(high, 0)) - low) * span / (high - low))
+    self.bars = []
+    var i = 0
+    while i <= count
+      var value = i < count ? self.history[i] : current
+      var y = bottom
+      var h = 1
+      var tint = 0x555555
+      if value != nil
+        y = bottom - int((max(low, min(high, value)) - low) * span / (high - low))
+        tint = value < 0 ? self.negative : self.tint
+        if value == 0 tint = 0x303030 end
+        # A nil tint selects the per-row palette.
+        if value > 0 && self.palette != nil tint = nil end
+        if self.chart == "filled"
+          h = max(y, base) - min(y, base) + 1
+          y = min(y, base)
+        end
+      end
+      self.bars.push(y)
+      self.bars.push(h)
+      self.bars.push(tint)
+      i += 1
+    end
+    self.dirty = false
+  end
+
+  def draw_bar(x, y, bar_height, tint, fresh)
+    if !fresh
+      rect_fill(x, y, 1, bar_height, 0x444444)
+    elif tint != nil
+      rect_fill(x, y, 1, bar_height, tint)
+    else
+      var bottom = height() - 1
+      var span = max(1, height() - 9)
+      var row = y
+      while row < y + bar_height
+        var level = int((bottom - row) * 7 / span)
+        if row == y level += 8 end
+        rect_fill(x, row, 1, 1, self.palette[level])
+        row += 1
+      end
+    end
+  end
+
+  def draw_hour_markers(count)
+    var timestamp = epoch_ms()
+    if timestamp < 0 return end
+    var current_minute = minute()
+    var current_second = second()
+    if current_minute < 0 || current_second < 0 return end
+    var hour_age = current_minute * 60000 + current_second * 1000 + timestamp % 1000
+    var current_age = max(0, now_ms() - self.boundary)
+    var offset = 0
+    while offset < count
+      var mark = false
+      if offset == 0
+        mark = current_age >= hour_age
+      elif self.bucket_ms >= 3600000
+        mark = true
+      else
+        var since_start = current_age + offset * self.bucket_ms
+        mark = since_start >= hour_age && (since_start - hour_age) % 3600000 < self.bucket_ms
+      end
+      if mark
+        rect_fill(width() - 1 - offset, height() - 1, 1, 1, 0xFFFFFF)
+      end
+      offset += 1
+    end
+  end
+
+  def draw()
+    clear()
+    font("matrix-light6")
+    var fresh = self.started && !self.invalid && now_ms() - self.seen_at < self.stale_ms
+    scroll_text(0, 6, width(), fresh ? self.runs : self.label, 0x888888)
+    if !self.started
+      rect_fill(0, height() - 1, width(), 1, 0x303030)
+      return
+    end
+    self.rebuild()
+    var i = 0
+    var x = width() - int(size(self.bars) / 3)
+    while i < size(self.bars)
+      self.draw_bar(x, self.bars[i], self.bars[i + 1], self.bars[i + 2], fresh)
+      i += 3
+      x += 1
+    end
+    self.draw_hour_markers(int(size(self.bars) / 3))
+  end
+end
+
+class MqttHistory
+  var palettes
+  var channels, routes, roots, prefix, index, visible, page_started, page_ms, error_label
+
+  def init()
+    self.channels = []
+    self.palettes = store.get("gradients") == true ? self.chart_palettes() : nil
+    self.routes = {}
+    self.roots = []
+    self.prefix = store.get("prefix")
+    self.index = 0
+    self.visible = false
+    self.page_started = 0
+    self.page_ms = int(store.get("pagetime")) * 1000
+    self.error_label = ""
+    for slot : 1 .. 12
+      var key = "s" + str(slot) + "_"
+      if store.get(key + "enabled")
+        var cfg = {}
+        for name : ["topic", "title", "unit", "decimals", "tint", "title_color", "value_color", "bucket",
+                    "aggregate", "scale", "lower", "upper", "region", "tail", "field", "chart", "source", "factor", "offset", "stale", "reject"]
+          cfg[name] = store.get(key + name)
+        end
+        self.add(cfg)
+      end
+    end
+    try
+      var extras = json.load(store.get("extras"))
+      if !isinstance(extras, list)
+        self.fail("Extra sensors must be a JSON array")
+      else
+        for cfg : extras
+          if isinstance(cfg, map)
+            if cfg.find("enabled", true) self.add(cfg) end
+          else
+            self.fail("Invalid extra sensor entry")
+          end
+        end
+      end
+    except ..
+      self.fail("Invalid extra sensor JSON")
+    end
+  end
+
+  def fail(label)
+    log("MQTT History: " + label)
+    self.error_label = label
+  end
+
+  def chart_palettes()
+    # Eight RGB levels from bottom to top, then eight highlighted tips.
+    return [
+      [0x00A841, 0x64B834, 0xC8C826, 0xEFB81F, 0xF9981B, 0xFF751D, 0xFF4D2A, 0xFF2438, 0x2EB863, 0x80C559, 0xD2D24D, 0xF2C547, 0xFAAB44, 0xFF8E46, 0xFF6D50, 0xFF4B5C],
+      [0x2359D8, 0x1A76D4, 0x1193D1, 0x08B0CD, 0x03C4BB, 0x02CE9B, 0x01D97C, 0x00E35C, 0x4B77DF, 0x438FDC, 0x3CA6D9, 0x34BED6, 0x30CFC7, 0x30D7AD, 0x2FE094, 0x2EE879],
+      [0x6523A8, 0x8329B3, 0xA130BE, 0xBF36C9, 0xD540BC, 0xE34E98, 0xF15B73, 0xFF694F, 0x814BB8, 0x9950C1, 0xB255CA, 0xCB5AD3, 0xDD62C8, 0xE86EAB, 0xF4798C, 0xFF846F],
+      [0x35339B, 0x3548B6, 0x365DD1, 0x3672EC, 0x468DFB, 0x65AFFC, 0x85D1FE, 0xA4F3FF, 0x5958AD, 0x5969C3, 0x5A7AD9, 0x5A8BEF, 0x67A2FC, 0x81BDFD, 0x9BD9FE, 0xB4F5FF],
+      [0x127B83, 0x178B82, 0x1D9C81, 0x22AC80, 0x3DBE78, 0x6CD268, 0x9BE659, 0xCAFA49, 0x3D9399, 0x41A098, 0x46AE98, 0x4ABB97, 0x60CA90, 0x86DA83, 0xADEA77, 0xD4FB6A],
+      [0x81235F, 0xA03370, 0xC04382, 0xDF5393, 0xF16B90, 0xF68B79, 0xFAAC62, 0xFFCC4B, 0x984B7C, 0xB1588A, 0xCB6598, 0xE572A6, 0xF486A4, 0xF8A091, 0xFBBB7E, 0xFFD56B],
+      [0xE7BE21, 0xEEAE1E, 0xF59D1C, 0xFC8D19, 0xFF771D, 0xFF5B26, 0xFF402F, 0xFF2438, 0xEBCA49, 0xF1BD46, 0xF7AF45, 0xFDA242, 0xFF8F46, 0xFF794D, 0xFF6254, 0xFF4B5C],
+      [0x283B82, 0x4A3F99, 0x6B43B0, 0x8D47C7, 0xAB52D1, 0xC565D0, 0xDE77CE, 0xF88ACD, 0x4F5E98, 0x6B62AB, 0x8665BE, 0xA268D1, 0xBA71D9, 0xCF81D8, 0xE48FD7, 0xF99FD6],
+      [0x85451C, 0xA65D1E, 0xC77421, 0xE88C23, 0xF9A532, 0xFBBE4F, 0xFDD86B, 0xFFF188, 0x9B6645, 0xB67A46, 0xD18D49, 0xECA14B, 0xFAB557, 0xFCCA6F, 0xFDDF86, 0xFFF49D],
+      [0x136857, 0x188378, 0x1E9D9A, 0x23B8BB, 0x31CCD3, 0x47DBE2, 0x5CE9F0, 0x72F8FF, 0x3D8375, 0x429990, 0x46AFAC, 0x4BC5C7, 0x56D5DB, 0x68E1E7, 0x79EDF3, 0x8BF9FF],
+      [0x78203D, 0x982E45, 0xB73C4D, 0xD74A55, 0xEA5F5C, 0xF17C62, 0xF89968, 0xFFB66E, 0x904860, 0xAB5466, 0xC45F6D, 0xDE6B74, 0xEE7C79, 0xF4947E, 0xF9AB83, 0xFFC388],
+      [0x436619, 0x5E8224, 0x799F2F, 0x94BB3A, 0xADCF44, 0xC6DB4B, 0xDFE653, 0xF8F25A, 0x658242, 0x7B984B, 0x91B054, 0xA7C75D, 0xBCD866, 0xD0E16B, 0xE5EA72, 0xF9F478]
+    ]
+  end
+
+  def add(cfg)
+    if size(self.channels) >= 32
+      self.fail("Maximum 32 sensors")
+      return
+    end
+    var topic = cfg.find("topic", "")
+    if type(topic) != "string" || topic == ""
+      self.fail("Enabled sensor needs a topic")
+      return
+    end
+    topic = string.replace(topic, "{prefix}", self.prefix)
+    if re.search("[+#]", topic) != nil
+      self.fail("Use an exact sensor topic")
+      return
+    end
+    var parts = string.split(topic, "/")
+    var root = parts[0]
+    if root == "" || re.search("^[$]", root) != nil
+      self.fail("Topics must not start with a slash")
+      return
+    end
+    var known = false
+    for existing : self.roots
+      if existing == root known = true end
+    end
+    if !known && size(self.roots) >= 8
+      self.fail("Maximum 8 MQTT topic roots")
+      return
+    end
+    var bucket = num(cfg.find("bucket", 60))
+    var decimals = num(cfg.find("decimals", 1))
+    if bucket == nil || decimals == nil
+      self.fail("Invalid interval or decimal count")
+      return
+    end
+    var low = num(cfg.find("lower", 0))
+    var high = num(cfg.find("upper", 5000))
+    if low == nil || high == nil
+      self.fail("Invalid scale limits")
+      return
+    end
+    for name : ["title", "unit", "region", "tail", "field"]
+      var val = cfg.find(name)
+      if val != nil && type(val) != "string"
+        self.fail("Invalid text setting: " + name)
+        return
+      end
+    end
+    var tint = num(cfg.find("tint", 56661))
+    if tint == nil
+      self.fail("Color must be an RGB number")
+      return
+    end
+    cfg["topic"] = topic
+    cfg["bucket"] = int(max(60, min(86400, bucket)))
+    cfg["decimals"] = int(max(0, min(3, decimals)))
+    cfg["lower"] = low
+    cfg["upper"] = high
+    cfg["tint"] = int(max(0, min(16777215, tint)))
+    for name : ["title_color", "value_color"]
+      var color_value = num(cfg.find(name, name == "title_color" ? 16755200 : 16777215))
+      if color_value == nil
+        self.fail("Color must be an RGB number: " + name)
+        return
+      end
+      cfg[name] = int(max(0, min(16777215, color_value)))
+    end
+    cfg["negative"] = store.get("negative")
+    var stale = num(cfg.find("stale", store.get("stale")))
+    if stale == nil || !(stale >= 1 && stale <= 604800)
+      self.fail("Invalid stale timeout")
+      return
+    end
+    cfg["stale"] = int(stale)
+    for name : ["source", "chart", "aggregate", "scale"]
+      var val = cfg.find(name)
+      if val != nil && type(val) != "string"
+        self.fail("Invalid choice setting: " + name)
+        return
+      end
+    end
+    var source_mode = cfg.find("source", "auto")
+    if source_mode != "auto" && source_mode != "plain" && source_mode != "json" && source_mode != "layout"
+      self.fail("Unknown payload type")
+      return
+    end
+    var style = cfg.find("chart", "filled")
+    if style != "filled" && style != "points"
+      self.fail("Unknown chart style")
+      return
+    end
+    var method = cfg.find("aggregate", "mean")
+    if method != "mean" && method != "last" && method != "min" && method != "max"
+      self.fail("Unknown aggregation")
+      return
+    end
+    var scaling = cfg.find("scale", "zero")
+    if scaling != "zero" && scaling != "auto" && scaling != "fixed"
+      self.fail("Unknown scale mode")
+      return
+    end
+    for name : ["factor", "offset"]
+      var numeric = num(cfg.find(name, name == "factor" ? 1.0 : 0.0))
+      if numeric == nil || !(numeric >= -1000000 && numeric <= 1000000)
+        self.fail("Invalid conversion: " + name)
+        return
+      end
+      cfg[name] = numeric
+    end
+    if scaling == "fixed" && high <= low
+      self.fail("Upper limit must exceed lower limit")
+      return
+    end
+    var rejected = cfg.find("reject", "")
+    if type(rejected) == "string"
+      rejected = string.split(rejected, ";")
+    end
+    if !isinstance(rejected, list)
+      self.fail("Rejected values must be a list or text")
+      return
+    end
+    var exclusions = []
+    for entry : rejected
+      if type(entry) != "string" || re.search("^\\s*$", entry) == nil
+        var excluded = type(entry) == "string" ? num(string.replace(entry, ",", ".")) : num(entry)
+        if excluded == nil || !(excluded >= -1000000000000.0 && excluded <= 1000000000000.0)
+          self.fail("Invalid number in rejected values")
+          return
+        end
+        exclusions.push(excluded)
+      end
+    end
+    cfg["reject"] = exclusions
+    cfg["palette"] = nil
+    if self.palettes != nil
+      var palette_index = size(self.channels) % size(self.palettes)
+      cfg["palette"] = self.palettes[palette_index]
+    end
+    self.channels.push(HistoryChannel(cfg))
+    if !known self.roots.push(root) end
+  end
+
+  def setup()
+    for channel : self.channels
+      var targets = self.routes.find(channel.topic)
+      if targets == nil
+        targets = []
+        self.routes[channel.topic] = targets
+      end
+      targets.push(channel)
+    end
+    for root : self.roots
+      mqtt.subscribe(root + "/#", / topic, payload -> self.receive(topic, payload))
+    end
+  end
+
+  def receive(topic, payload)
+    var targets = self.routes.find(topic)
+    if targets == nil return end
+    for channel : targets channel.receive(payload) end
+  end
+
+  def on_show()
+    self.visible = true
+    self.show_page(0)
+    self.page_started = now_ms()
+    if size(self.channels) > 0
+      self.channels[0].advance(self.page_started)
+    end
+  end
+
+  def release_chart()
+    if self.index < size(self.channels) self.channels[self.index].bars = nil end
+  end
+
+  def show_page(index)
+    if index != self.index self.release_chart() end
+    self.index = index
+  end
+
+  def on_hide()
+    self.visible = false
+    self.release_chart()
+  end
+
+  def duration()
+    return (max(1, size(self.channels)) + (self.error_label != "" ? 1 : 0)) * self.page_ms
+  end
+
+  def loop()
+    var stamp = now_ms()
+    for channel : self.channels
+      channel.advance(stamp)
+    end
+    if self.visible
+      if stamp - self.page_started >= self.page_ms
+        var steps = int((stamp - self.page_started) / self.page_ms)
+        var pages = max(1, size(self.channels)) + (self.error_label != "" ? 1 : 0)
+        self.show_page(min(pages - 1, self.index + steps))
+        self.page_started += steps * self.page_ms
+      end
+    end
+  end
+
+  def on_knob(event)
+    if event != "left" && event != "right" return false end
+    var pages = max(1, size(self.channels)) + (self.error_label != "" ? 1 : 0)
+    self.show_page((self.index + (event == "right" ? 1 : pages - 1)) % pages)
+    self.page_started = now_ms()
+    return true
+  end
+
+  def draw()
+    if self.index < size(self.channels)
+      self.channels[self.index].draw()
+      return
+    end
+    clear()
+    font("small")
+    if self.error_label != ""
+      text(0, 6, "SETUP ERROR", 0xFF8040)
+      scroll_text(0, 14, width(), self.error_label, 0xFF8040)
+    else
+      text(0, 6, "NO SENSORS", 0x888888)
+      text(0, 14, "Open app settings", 0x888888)
+    end
+  end
+end
+
+return MqttHistory()

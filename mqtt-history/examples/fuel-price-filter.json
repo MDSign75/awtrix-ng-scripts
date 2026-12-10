@@ -1,0 +1,16 @@
+[
+  {
+    "topic": "sensors/fuel",
+    "title": "FUEL",
+    "unit": "EUR/L",
+    "source": "json",
+    "field": "price",
+    "decimals": 3,
+    "bucket": 7200,
+    "aggregate": "last",
+    "scale": "auto",
+    "reject": [
+      99
+    ]
+  }
+]
