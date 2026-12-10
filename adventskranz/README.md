@@ -1,8 +1,16 @@
 # Adventskranz 1.3.0
 
-![Advent Sundays](media/advent-sundays.gif)
-
 [Download Adventskranz_TC002.ax](Adventskranz_TC002.ax) · [Installation](../README.md#install)
+
+## Animated previews
+
+| | |
+| --- | --- |
+| ![Advent wreath animation 1](https://awtrix.de/storage/covers/Ql9GFPwTTSSY/versions/z3mbyazvz7poxp3qcc9t/cover.gif) | ![Advent wreath animation 2](https://awtrix.de/storage/covers/Ql9GFPwTTSSY/gallery/empvnkikklk9jqkq5olm/picture.gif) |
+| ![Advent wreath animation 3](https://awtrix.de/storage/covers/Ql9GFPwTTSSY/gallery/ytmahc0jxarnelzeqqyd/picture.gif) | ![Advent wreath animation 4](https://awtrix.de/storage/covers/Ql9GFPwTTSSY/gallery/fqhohivbxyxw461hwqk8/picture.gif) |
+| ![Advent wreath animation 5](https://awtrix.de/storage/covers/Ql9GFPwTTSSY/gallery/aoqnxbv16recxtsrujfr/picture.gif) | |
+
+[View the script in AWTRIX Hub](https://awtrix.de/script/Ql9GFPwTTSSY)
 
 Bring a little Advent atmosphere to your **TC002**. Four candles sit on fir branches decorated with red bows and pine cones. **Every Advent Sunday, another candle lights up.** The flames flicker, wax drips down the sides, and the candles that are already burning get shorter each week.
 
