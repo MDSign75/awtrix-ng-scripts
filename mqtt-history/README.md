@@ -2,11 +2,15 @@
 
 [Download MQTTHistory.ax](MQTTHistory.ax) · [Installation](../README.md#install)
 
-## Animated previews
+## Previews
 
 | Sensor cycle | Filled bars and points | Missing data and recovery |
 | --- | --- | --- |
 | ![Sensor cycle](media/hub-preview.gif) | ![Filled bars and points](media/filled-vs-points.gif) | ![Missing data and recovery](media/missing-data-recovery.gif) |
+
+| Power | Temperature | CO₂ |
+| --- | --- | --- |
+| ![Power with filled bars](media/power-filled.png) | ![Temperature with a point chart](media/temperature-points.png) | ![CO₂ with filled bars](media/co2-filled.png) |
 
 [View the script in AWTRIX Hub](https://awtrix.de/script/JGQH2GJC4spV)
 
