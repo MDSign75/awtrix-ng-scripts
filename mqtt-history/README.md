@@ -1,8 +1,14 @@
 # MQTT History — form edition 3.0.4
 
-![Sensor cycle](media/hub-preview.gif)
-
 [Download MQTTHistory.ax](MQTTHistory.ax) · [Installation](../README.md#install)
+
+## Animated previews
+
+| Sensor cycle | Filled bars and points | Missing data and recovery |
+| --- | --- | --- |
+| ![Sensor cycle](media/hub-preview.gif) | ![Filled bars and points](media/filled-vs-points.gif) | ![Missing data and recovery](media/missing-data-recovery.gif) |
+
+[View the script in AWTRIX Hub](https://awtrix.de/script/JGQH2GJC4spV)
 
 Show multiple MQTT sensor readings and their rolling history in one AWTRIX NG app. Configure sensors through individual input fields, choose filled bars or points, and give each sensor its own title, value and chart colors.
 
