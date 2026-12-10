@@ -7,7 +7,6 @@ Berry apps for AWTRIX NG on the Ulanzi TC002 with a 52 × 16 display.
 | [Adventskranz](adventskranz/README.md) | 1.3.0 | Animated Advent candles with a selectable lighting order and microphone controls |
 | [MQTT History](mqtt-history/README.md) | 3.0.4 | Current MQTT readings and rolling charts for multiple sensors |
 | [World Time Clock](world-time-clock/README.md) | 3.7.0 | World times with pixel flags, local weekdays and flip transitions |
-| [Homelab Monitor Plus](homelab-monitor-plus/README.md) | 1.9.3 | Network service monitoring. Upstream attribution and publication status |
 
 ## Install
 
